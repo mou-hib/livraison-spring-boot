@@ -1,0 +1,33 @@
+<h2>{{ categorieId ? 'Modifier la catégorie' : 'Nouvelle catégorie' }}</h2>
+
+<app-alert-message [message]="errorMessage" type="danger" (closed)="errorMessage = ''" />
+
+@if (!notFound) {
+  <form [formGroup]="categorieForm" (ngSubmit)="saveCategorie()" class="card card-body">
+    <div class="mb-3">
+      <label for="nom" class="form-label">Nom *</label>
+      <input id="nom" class="form-control" formControlName="nom" placeholder="Ex : Boissons"
+             [class.is-invalid]="categorieForm.get('nom')?.touched && categorieForm.get('nom')?.invalid" />
+      @if (categorieForm.get('nom')?.touched) {
+        @if (categorieForm.get('nom')?.hasError('required')) {
+          <div class="invalid-feedback d-block">Le nom est obligatoire.</div>
+        }
+        @if (categorieForm.get('nom')?.hasError('minlength')) {
+          <div class="invalid-feedback d-block">Le nom doit contenir au moins 2 caractères.</div>
+        }
+        @if (categorieForm.get('nom')?.hasError('maxlength')) {
+          <div class="invalid-feedback d-block">Le nom ne doit pas dépasser 50 caractères.</div>
+        }
+      }
+    </div>
+
+    <div>
+      <button type="submit" class="btn btn-primary me-2" [disabled]="saving">
+        {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+      <a class="btn btn-secondary" routerLink="/categories">Annuler</a>
+    </div>
+  </form>
+} @else {
+  <a class="btn btn-secondary" routerLink="/categories">Retour à la liste</a>
+}

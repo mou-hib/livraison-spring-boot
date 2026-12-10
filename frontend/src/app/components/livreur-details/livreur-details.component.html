@@ -1,0 +1,32 @@
+<app-alert-message [message]="errorMessage" type="danger" (closed)="errorMessage = ''" />
+
+@if (livreur) {
+  <div class="card">
+    <div class="card-header"><h2 class="h4 mb-0">Livreur : {{ livreur.nom }}</h2></div>
+    <div class="card-body">
+      <p><strong>Téléphone :</strong> {{ livreur.telephone }}</p>
+      <p><strong>Disponibilité :</strong>
+        <span class="badge" [ngClass]="livreur.disponible ? 'text-bg-success' : 'text-bg-danger'">
+          {{ livreur.disponible ? 'Disponible' : 'En livraison' }}
+        </span>
+      </p>
+      <p><strong>Véhicule :</strong>
+        @if (livreur.vehicule) {
+          <a [routerLink]="['/vehicules', livreur.vehicule.id]">
+            {{ livreur.vehicule.type }} - {{ livreur.vehicule.immatriculation }} ({{ livreur.vehicule.capaciteKg }} kg)
+          </a>
+        } @else {
+          <span class="text-muted">aucun</span>
+        }
+      </p>
+    </div>
+    <div class="card-footer">
+      <a class="btn btn-primary me-2" [routerLink]="['/livreurs', livreur.id, 'edit']">Modifier</a>
+      <a class="btn btn-secondary" routerLink="/livreurs">Retour</a>
+    </div>
+  </div>
+} @else if (!errorMessage) {
+  <p>Chargement...</p>
+} @else {
+  <a class="btn btn-secondary" routerLink="/livreurs">Retour à la liste</a>
+}

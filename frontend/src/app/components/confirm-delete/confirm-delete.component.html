@@ -1,0 +1,9 @@
+@if (!asking) {
+  <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="disabled" (click)="asking = true">
+    Supprimer
+  </button>
+} @else {
+  <span class="small me-1">Sûr ?</span>
+  <button type="button" class="btn btn-sm btn-danger me-1" (click)="confirm()">Oui</button>
+  <button type="button" class="btn btn-sm btn-secondary" (click)="asking = false">Non</button>
+}

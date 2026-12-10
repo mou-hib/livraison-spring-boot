@@ -51,11 +51,15 @@ public class LivreurService {
     }
 
     public void delete(Long id) {
-        getById(id);
+        Livreur livreur = getById(id);
         if (commandeRepository.existsByLivreurId(id)) {
             throw new BusinessException("Impossible de supprimer un livreur qui a des commandes");
         }
-        livreurRepository.deleteById(id);
+        // Break the OneToOne link on the vehicle side first, otherwise Hibernate refuses the delete
+        if (livreur.getVehicule() != null) {
+            livreur.getVehicule().setLivreur(null);
+        }
+        livreurRepository.delete(livreur);
     }
 
     // The JSON sends only the vehicle id: "vehicule": {"id": 1}

@@ -1,0 +1,49 @@
+<h2>{{ produitId ? 'Modifier le produit' : 'Nouveau produit' }}</h2>
+
+<app-alert-message [message]="errorMessage" type="danger" (closed)="errorMessage = ''" />
+
+@if (!notFound) {
+  <form [formGroup]="produitForm" (ngSubmit)="saveProduit()" class="card card-body">
+    <div class="mb-3">
+      <label for="nom" class="form-label">Nom *</label>
+      <input id="nom" class="form-control" formControlName="nom" placeholder="Ex : Coca-Cola 1L" />
+      @if (showError('nom', 'required')) { <div class="text-danger small">Le nom est obligatoire.</div> }
+      @if (showError('nom', 'minlength')) { <div class="text-danger small">Au moins 2 caractères.</div> }
+      @if (showError('nom', 'maxlength')) { <div class="text-danger small">100 caractères maximum.</div> }
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label for="prix" class="form-label">Prix (TND) *</label>
+        <input id="prix" type="number" step="0.01" class="form-control" formControlName="prix" />
+        @if (showError('prix', 'required')) { <div class="text-danger small">Le prix est obligatoire.</div> }
+        @if (showError('prix', 'min')) { <div class="text-danger small">Le prix doit être positif.</div> }
+      </div>
+      <div class="col-md-6 mb-3">
+        <label for="stock" class="form-label">Stock *</label>
+        <input id="stock" type="number" class="form-control" formControlName="stock" />
+        @if (showError('stock', 'required')) { <div class="text-danger small">Le stock est obligatoire.</div> }
+        @if (showError('stock', 'min')) { <div class="text-danger small">Le stock ne peut pas être négatif.</div> }
+        @if (showError('stock', 'pattern')) { <div class="text-danger small">Le stock doit être un nombre entier.</div> }
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label for="categories" class="form-label">Catégories (Ctrl/Cmd + clic pour en choisir plusieurs)</label>
+      <select id="categories" class="form-select" multiple formControlName="categorieIds" size="4">
+        @for (categorie of categories; track categorie.id) {
+          <option [ngValue]="categorie.id">{{ categorie.nom }}</option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <button type="submit" class="btn btn-primary me-2" [disabled]="saving">
+        {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+      <a class="btn btn-secondary" routerLink="/produits">Annuler</a>
+    </div>
+  </form>
+} @else {
+  <a class="btn btn-secondary" routerLink="/produits">Retour à la liste</a>
+}

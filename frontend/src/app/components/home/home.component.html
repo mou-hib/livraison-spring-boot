@@ -1,0 +1,17 @@
+<div class="p-4 mb-4 bg-light rounded">
+  <h1>Plateforme de livraison</h1>
+  <p class="lead mb-0">Gestion du catalogue, des clients, des commandes et des livreurs (frontend Angular du DS1).</p>
+</div>
+
+<div class="row g-3">
+  @for (carte of cartes; track carte.lien) {
+    <div class="col-md-3">
+      <a class="card h-100 text-decoration-none" [routerLink]="carte.lien">
+        <div class="card-body">
+          <h2 class="h5">{{ carte.titre }}</h2>
+          <p class="text-muted mb-0">{{ carte.texte }}</p>
+        </div>
+      </a>
+    </div>
+  }
+</div>

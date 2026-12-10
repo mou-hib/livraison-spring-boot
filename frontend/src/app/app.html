@@ -1,0 +1,18 @@
+<nav class="navbar navbar-expand navbar-dark bg-dark mb-4">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/">{{ title }}</a>
+    <ul class="navbar-nav">
+      @for (item of menu; track item.lien) {
+        <li class="nav-item">
+          <!-- routerLinkActive adds the class "active" on the link of the current page -->
+          <a class="nav-link" [routerLink]="item.lien" routerLinkActive="active">{{ item.label }}</a>
+        </li>
+      }
+    </ul>
+  </div>
+</nav>
+
+<main class="container mb-5">
+  <!-- the component of the current route is shown here -->
+  <router-outlet />
+</main>

@@ -1,0 +1,45 @@
+<h2>{{ vehiculeId ? 'Modifier le véhicule' : 'Nouveau véhicule' }}</h2>
+
+<app-alert-message [message]="errorMessage" type="danger" (closed)="errorMessage = ''" />
+
+@if (!notFound) {
+  <form [formGroup]="vehiculeForm" (ngSubmit)="saveVehicule()" class="card card-body">
+    <div class="mb-3">
+      <label for="immatriculation" class="form-label">Immatriculation *</label>
+      <input id="immatriculation" class="form-control" formControlName="immatriculation" placeholder="Ex : 123 TU 4567" />
+      @if (showError('immatriculation', 'required')) { <div class="text-danger small">L'immatriculation est obligatoire.</div> }
+      @if (showError('immatriculation', 'minlength')) { <div class="text-danger small">Au moins 3 caractères.</div> }
+      @if (showError('immatriculation', 'maxlength')) { <div class="text-danger small">20 caractères maximum.</div> }
+      @if (showError('immatriculation', 'pattern')) { <div class="text-danger small">Lettres, chiffres, espaces et "-" uniquement.</div> }
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label for="type" class="form-label">Type *</label>
+        <select id="type" class="form-select" formControlName="type">
+          <option value="" disabled>-- Choisir --</option>
+          @for (type of types; track type) {
+            <option [value]="type">{{ type }}</option>
+          }
+        </select>
+        @if (showError('type', 'required')) { <div class="text-danger small">Le type est obligatoire.</div> }
+      </div>
+      <div class="col-md-6 mb-3">
+        <label for="capaciteKg" class="form-label">Capacité (kg) *</label>
+        <input id="capaciteKg" type="number" class="form-control" formControlName="capaciteKg" />
+        @if (showError('capaciteKg', 'required')) { <div class="text-danger small">La capacité est obligatoire.</div> }
+        @if (showError('capaciteKg', 'min')) { <div class="text-danger small">La capacité doit être positive.</div> }
+        @if (showError('capaciteKg', 'pattern')) { <div class="text-danger small">Nombre entier uniquement.</div> }
+      </div>
+    </div>
+
+    <div>
+      <button type="submit" class="btn btn-primary me-2" [disabled]="saving">
+        {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+      <a class="btn btn-secondary" routerLink="/vehicules">Annuler</a>
+    </div>
+  </form>
+} @else {
+  <a class="btn btn-secondary" routerLink="/vehicules">Retour à la liste</a>
+}

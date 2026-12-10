@@ -1,0 +1,51 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Commandes</h2>
+  <a class="btn btn-primary" routerLink="/commandes/new">+ Nouvelle commande</a>
+</div>
+
+<app-alert-message [message]="successMessage" type="success" (closed)="successMessage = ''" />
+<app-alert-message [message]="errorMessage" type="danger" (closed)="errorMessage = ''" />
+
+<div class="mb-3" style="max-width: 300px">
+  <label for="statut" class="form-label">Filtrer par statut</label>
+  <select id="statut" class="form-select" [(ngModel)]="statutChoisi" (change)="loadCommandes()">
+    <option value="">Tous les statuts</option>
+    @for (statut of statuts; track statut) {
+      <option [value]="statut">{{ statut | statutLabel }}</option>
+    }
+  </select>
+</div>
+
+@if (loading) {
+  <p>Chargement...</p>
+} @else {
+  <table class="table table-hover align-middle">
+    <thead>
+      <tr><th>#</th><th>Date</th><th>Client</th><th>Livreur</th><th>Total</th><th>Statut</th><th class="text-end">Actions</th></tr>
+    </thead>
+    <tbody>
+      @for (commande of commandes; track commande.id) {
+        <tr>
+          <td>{{ commande.id }}</td>
+          <td>{{ commande.dateCommande | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ commande.client.nom }}</td>
+          <td>{{ commande.livreur?.nom ?? '-' }}</td>
+          <td>{{ total(commande) | currency:'TND' }}</td>
+          <!-- parent -> child: the status is given to the badge with @Input -->
+          <td><app-statut-badge [statut]="commande.statut" /></td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-secondary me-1" [routerLink]="['/commandes', commande.id]">Détails</a>
+            @if (commande.statut === 'EN_ATTENTE') {
+              <a class="btn btn-sm btn-outline-primary me-1" [routerLink]="['/commandes', commande.id, 'edit']">Modifier</a>
+            }
+            <!-- the delete button is disabled while the order is not finished -->
+            <app-confirm-delete [disabled]="!estTerminee(commande)" (confirmed)="onDelete(commande)" />
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="7" class="text-center text-muted">Aucune commande</td></tr>
+      }
+    </tbody>
+  </table>
+  <p class="small text-muted">Une commande doit être livrée ou annulée avant d'être supprimée.</p>
+}

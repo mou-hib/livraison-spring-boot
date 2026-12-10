@@ -1,0 +1,72 @@
+<app-alert-message [message]="successMessage" type="success" (closed)="successMessage = ''" />
+<app-alert-message [message]="errorMessage" type="danger" (closed)="errorMessage = ''" />
+
+@if (commande) {
+  <div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h2 class="h4 mb-0">Commande n°{{ commande.id }}</h2>
+      <app-statut-badge [statut]="commande.statut" />
+    </div>
+    <div class="card-body">
+      <p><strong>Date :</strong> {{ commande.dateCommande | date:'dd/MM/yyyy à HH:mm' }}</p>
+      <p><strong>Client :</strong> <a [routerLink]="['/clients', commande.client.id]">{{ commande.client.nom }}</a></p>
+      <p><strong>Adresse de livraison :</strong> {{ commande.adresseLivraison }}</p>
+      <p><strong>Livreur :</strong>
+        @if (commande.livreur) {
+          <a [routerLink]="['/livreurs', commande.livreur.id]">{{ commande.livreur.nom }}</a> ({{ commande.livreur.telephone }})
+        } @else {
+          <span class="text-muted">pas encore assigné</span>
+        }
+      </p>
+
+      <table class="table table-sm">
+        <thead><tr><th>Produit</th><th>Prix unitaire</th><th>Quantité</th><th>Sous-total</th></tr></thead>
+        <tbody>
+          @for (ligne of commande.lignes; track ligne.id) {
+            <tr>
+              <td>{{ ligne.produit.nom }}</td>
+              <td>{{ ligne.prixUnitaire | currency:'TND' }}</td>
+              <td>{{ ligne.quantite }}</td>
+              <td>{{ ligne.quantite * (ligne.prixUnitaire ?? 0) | currency:'TND' }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr><th colspan="3" class="text-end">Total</th><th>{{ total | currency:'TND' }}</th></tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- Actions: only the ones allowed by the current status are shown -->
+    <div class="card-footer">
+      @if (commande.statut === 'EN_ATTENTE') {
+        <div class="d-flex gap-2 mb-2">
+          <select class="form-select w-auto" [(ngModel)]="livreurChoisi">
+            <option [ngValue]="null">-- Choisir un livreur disponible --</option>
+            @for (livreur of livreursDisponibles; track livreur.id) {
+              <option [ngValue]="livreur.id">{{ livreur.nom }}</option>
+            }
+          </select>
+          <button class="btn btn-primary" [disabled]="!livreurChoisi || enCours" (click)="assigner()">Assigner</button>
+        </div>
+        @if (livreursDisponibles.length === 0) {
+          <p class="small text-muted">Aucun livreur disponible pour le moment.</p>
+        }
+      }
+      @if (commande.statut === 'EN_COURS') {
+        <button class="btn btn-success me-2" [disabled]="enCours" (click)="livrer()">Marquer comme livrée</button>
+      }
+      @if (commande.statut === 'EN_ATTENTE' || commande.statut === 'EN_COURS') {
+        <button class="btn btn-outline-danger me-2" [disabled]="enCours" (click)="annuler()">Annuler la commande</button>
+      }
+      @if (commande.statut === 'EN_ATTENTE') {
+        <a class="btn btn-outline-primary me-2" [routerLink]="['/commandes', commande.id, 'edit']">Modifier l'adresse</a>
+      }
+      <a class="btn btn-secondary" routerLink="/commandes">Retour</a>
+    </div>
+  </div>
+} @else if (!errorMessage) {
+  <p>Chargement...</p>
+} @else {
+  <a class="btn btn-secondary" routerLink="/commandes">Retour à la liste</a>
+}
