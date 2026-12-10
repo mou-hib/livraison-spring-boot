@@ -3,7 +3,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 // Turns an HTTP error into a message the user can read.
 // The backend (GlobalExceptionHandler) always answers: { status, message, erreurs? }
 export function getErrorMessage(error: HttpErrorResponse): string {
-  if (error.status === 0) {
+  // status 0 = no answer at all; 500 without a JSON body = the proxy could not reach Spring Boot
+  const pasDeReponseJson = typeof error.error !== 'object' || error.error === null;
+  if (error.status === 0 || (error.status >= 500 && pasDeReponseJson)) {
     return 'Le serveur est injoignable. Vérifiez que le backend Spring Boot est démarré (port 8080).';
   }
   if (error.status === 404) {
