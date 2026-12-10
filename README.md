@@ -281,3 +281,11 @@ Les captures d'écran des tests sont dans le dossier [`captures/`](captures/).
 ![Création du produit Coca-Cola 1L (201)](captures/01-creer-produit-201.png)
 
 ![Collection Runner : 63 tests réussis sur 63](captures/02-runner-63-tests-ok.png)
+
+## 10. Frontend Angular (DS2)
+
+Le frontend Angular qui consomme cette API se trouve dans le dossier [`frontend/`](frontend/README.md)
+(contexte métier, routes Angular, configuration de la connexion au backend).
+
+Pour que le navigateur accepte les appels depuis `http://localhost:4200`, le backend contient une configuration CORS
+minimale : `src/main/java/com/mouhib/projet/config/CorsConfig.java`.

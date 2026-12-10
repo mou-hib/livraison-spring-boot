@@ -1,0 +1,20 @@
+<app-alert-message [message]="errorMessage" type="danger" (closed)="errorMessage = ''" />
+
+@if (vehicule) {
+  <div class="card">
+    <div class="card-header"><h2 class="h4 mb-0">Véhicule : {{ vehicule.immatriculation | uppercase }}</h2></div>
+    <div class="card-body">
+      <p><strong>Identifiant :</strong> {{ vehicule.id }}</p>
+      <p><strong>Type :</strong> {{ vehicule.type }}</p>
+      <p><strong>Capacité :</strong> {{ vehicule.capaciteKg }} kg</p>
+    </div>
+    <div class="card-footer">
+      <a class="btn btn-primary me-2" [routerLink]="['/vehicules', vehicule.id, 'edit']">Modifier</a>
+      <a class="btn btn-secondary" routerLink="/vehicules">Retour</a>
+    </div>
+  </div>
+} @else if (!errorMessage) {
+  <p>Chargement...</p>
+} @else {
+  <a class="btn btn-secondary" routerLink="/vehicules">Retour à la liste</a>
+}

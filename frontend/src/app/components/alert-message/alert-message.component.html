@@ -1,0 +1,8 @@
+@if (message) {
+  <!-- ngClass: the color depends on the type (green = success, red = error) -->
+  <div class="alert d-flex justify-content-between align-items-center"
+       [ngClass]="{ 'alert-success': type === 'success', 'alert-danger': type === 'danger' }">
+    <span>{{ message }}</span>
+    <button type="button" class="btn-close" (click)="close()"></button>
+  </div>
+}

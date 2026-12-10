@@ -1,0 +1,48 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Produits</h2>
+  <a class="btn btn-primary" routerLink="/produits/new">+ Nouveau produit</a>
+</div>
+
+<app-alert-message [message]="successMessage" type="success" (closed)="successMessage = ''" />
+<app-alert-message [message]="errorMessage" type="danger" (closed)="errorMessage = ''" />
+
+<div class="row g-2 mb-3 align-items-center">
+  <div class="col-md-8">
+    <input class="form-control" placeholder="Rechercher un produit..." [(ngModel)]="recherche" />
+  </div>
+  <div class="col-md-4 form-check ps-5">
+    <input id="stockFaible" type="checkbox" class="form-check-input"
+           [(ngModel)]="stockFaibleSeulement" (change)="loadProduits()" />
+    <label for="stockFaible" class="form-check-label">Stock faible seulement (&lt; {{ SEUIL_STOCK }})</label>
+  </div>
+</div>
+
+@if (loading) {
+  <p>Chargement...</p>
+} @else {
+  <table class="table table-hover align-middle">
+    <thead>
+      <tr><th>#</th><th>Nom</th><th>Prix</th><th>Stock</th><th>Catégories</th><th class="text-end">Actions</th></tr>
+    </thead>
+    <tbody>
+      @for (produit of produitsFiltres; track produit.id) {
+        <!-- ngClass: orange line when the stock is low, red when it is empty -->
+        <tr [ngClass]="{ 'table-warning': produit.stock > 0 && produit.stock < SEUIL_STOCK,
+                         'table-danger': produit.stock === 0 }">
+          <td>{{ produit.id }}</td>
+          <td>{{ produit.nom }}</td>
+          <td>{{ produit.prix | currency:'TND' }}</td>
+          <td>{{ produit.stock }}</td>
+          <td>{{ nomsCategories(produit) }}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-secondary me-1" [routerLink]="['/produits', produit.id]">Détails</a>
+            <a class="btn btn-sm btn-outline-primary me-1" [routerLink]="['/produits', produit.id, 'edit']">Modifier</a>
+            <app-confirm-delete (confirmed)="onDelete(produit)" />
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="text-center text-muted">Aucun produit</td></tr>
+      }
+    </tbody>
+  </table>
+}

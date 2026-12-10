@@ -1,0 +1,37 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Clients</h2>
+  <a class="btn btn-primary" routerLink="/clients/new">+ Nouveau client</a>
+</div>
+
+<app-alert-message [message]="successMessage" type="success" (closed)="successMessage = ''" />
+<app-alert-message [message]="errorMessage" type="danger" (closed)="errorMessage = ''" />
+
+<input class="form-control mb-3" placeholder="Rechercher par nom ou email..." [(ngModel)]="recherche" />
+
+@if (loading) {
+  <p>Chargement...</p>
+} @else {
+  <table class="table table-hover align-middle">
+    <thead>
+      <tr><th>#</th><th>Nom</th><th>Email</th><th>Téléphone</th><th>Adresse</th><th class="text-end">Actions</th></tr>
+    </thead>
+    <tbody>
+      @for (client of clientsFiltres; track client.id) {
+        <tr>
+          <td>{{ client.id }}</td>
+          <td>{{ client.nom }}</td>
+          <td>{{ client.email | lowercase }}</td>
+          <td>{{ client.telephone || '-' }}</td>
+          <td>{{ client.adresse }}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-secondary me-1" [routerLink]="['/clients', client.id]">Détails</a>
+            <a class="btn btn-sm btn-outline-primary me-1" [routerLink]="['/clients', client.id, 'edit']">Modifier</a>
+            <app-confirm-delete (confirmed)="onDelete(client)" />
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="text-center text-muted">Aucun client</td></tr>
+      }
+    </tbody>
+  </table>
+}

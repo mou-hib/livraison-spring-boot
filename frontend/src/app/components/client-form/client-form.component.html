@@ -1,0 +1,45 @@
+<h2>{{ clientId ? 'Modifier le client' : 'Nouveau client' }}</h2>
+
+<app-alert-message [message]="errorMessage" type="danger" (closed)="errorMessage = ''" />
+
+@if (!notFound) {
+  <form [formGroup]="clientForm" (ngSubmit)="saveClient()" class="card card-body">
+    <div class="mb-3">
+      <label for="nom" class="form-label">Nom *</label>
+      <input id="nom" class="form-control" formControlName="nom" />
+      @if (showError('nom', 'required')) { <div class="text-danger small">Le nom est obligatoire.</div> }
+      @if (showError('nom', 'minlength')) { <div class="text-danger small">Au moins 2 caractères.</div> }
+      @if (showError('nom', 'maxlength')) { <div class="text-danger small">100 caractères maximum.</div> }
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label for="email" class="form-label">Email *</label>
+        <input id="email" type="email" class="form-control" formControlName="email" placeholder="nom@exemple.com" />
+        @if (showError('email', 'required')) { <div class="text-danger small">L'email est obligatoire.</div> }
+        @if (showError('email', 'email')) { <div class="text-danger small">Format d'email invalide.</div> }
+      </div>
+      <div class="col-md-6 mb-3">
+        <label for="telephone" class="form-label">Téléphone</label>
+        <input id="telephone" class="form-control" formControlName="telephone" placeholder="Ex : 22123456" />
+        @if (showError('telephone', 'pattern')) { <div class="text-danger small">8 à 15 chiffres (le + et les espaces sont acceptés).</div> }
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label for="adresse" class="form-label">Adresse *</label>
+      <input id="adresse" class="form-control" formControlName="adresse" />
+      @if (showError('adresse', 'required')) { <div class="text-danger small">L'adresse est obligatoire.</div> }
+      @if (showError('adresse', 'minlength')) { <div class="text-danger small">Au moins 5 caractères.</div> }
+    </div>
+
+    <div>
+      <button type="submit" class="btn btn-primary me-2" [disabled]="saving">
+        {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+      <a class="btn btn-secondary" routerLink="/clients">Annuler</a>
+    </div>
+  </form>
+} @else {
+  <a class="btn btn-secondary" routerLink="/clients">Retour à la liste</a>
+}

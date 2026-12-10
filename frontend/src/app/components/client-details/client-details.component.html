@@ -1,0 +1,39 @@
+<app-alert-message [message]="errorMessage" type="danger" (closed)="errorMessage = ''" />
+
+@if (client) {
+  <div class="card mb-3">
+    <div class="card-header"><h2 class="h4 mb-0">Client : {{ client.nom }}</h2></div>
+    <div class="card-body">
+      <p><strong>Email :</strong> {{ client.email }}</p>
+      <p><strong>Téléphone :</strong> {{ client.telephone || '-' }}</p>
+      <p><strong>Adresse :</strong> {{ client.adresse }}</p>
+      <p><strong>Total dépensé (hors commandes annulées) :</strong> {{ totalDepense | currency:'TND' }}</p>
+    </div>
+    <div class="card-footer">
+      <a class="btn btn-primary me-2" [routerLink]="['/clients', client.id, 'edit']">Modifier</a>
+      <a class="btn btn-secondary" routerLink="/clients">Retour</a>
+    </div>
+  </div>
+
+  <h3 class="h5">Historique des commandes ({{ commandes.length }})</h3>
+  <table class="table table-sm">
+    <thead><tr><th>#</th><th>Date</th><th>Adresse de livraison</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+      @for (commande of commandes; track commande.id) {
+        <tr>
+          <td>{{ commande.id }}</td>
+          <td>{{ commande.dateCommande | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ commande.adresseLivraison }}</td>
+          <td><app-statut-badge [statut]="commande.statut" /></td>
+          <td><a [routerLink]="['/commandes', commande.id]">Voir</a></td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5" class="text-muted">Aucune commande</td></tr>
+      }
+    </tbody>
+  </table>
+} @else if (!errorMessage) {
+  <p>Chargement...</p>
+} @else {
+  <a class="btn btn-secondary" routerLink="/clients">Retour à la liste</a>
+}

@@ -1,0 +1,42 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Livreurs</h2>
+  <a class="btn btn-primary" routerLink="/livreurs/new">+ Nouveau livreur</a>
+</div>
+
+<app-alert-message [message]="successMessage" type="success" (closed)="successMessage = ''" />
+<app-alert-message [message]="errorMessage" type="danger" (closed)="errorMessage = ''" />
+
+<input class="form-control mb-3" placeholder="Rechercher un livreur..." [(ngModel)]="recherche" />
+
+@if (loading) {
+  <p>Chargement...</p>
+} @else {
+  <table class="table table-hover align-middle">
+    <thead>
+      <tr><th>#</th><th>Nom</th><th>Téléphone</th><th>Véhicule</th><th>Disponibilité</th><th class="text-end">Actions</th></tr>
+    </thead>
+    <tbody>
+      @for (livreur of livreursFiltres; track livreur.id) {
+        <!-- ngStyle: a busy driver is shown a bit faded -->
+        <tr [ngStyle]="{ 'opacity': livreur.disponible ? 1 : 0.6 }">
+          <td>{{ livreur.id }}</td>
+          <td>{{ livreur.nom }}</td>
+          <td>{{ livreur.telephone }}</td>
+          <td>{{ livreur.vehicule ? livreur.vehicule.type + ' - ' + livreur.vehicule.immatriculation : 'Aucun' }}</td>
+          <td>
+            <span class="badge" [ngClass]="livreur.disponible ? 'text-bg-success' : 'text-bg-danger'">
+              {{ livreur.disponible ? 'Disponible' : 'En livraison' }}
+            </span>
+          </td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-secondary me-1" [routerLink]="['/livreurs', livreur.id]">Détails</a>
+            <a class="btn btn-sm btn-outline-primary me-1" [routerLink]="['/livreurs', livreur.id, 'edit']">Modifier</a>
+            <app-confirm-delete (confirmed)="onDelete(livreur)" />
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="text-center text-muted">Aucun livreur</td></tr>
+      }
+    </tbody>
+  </table>
+}

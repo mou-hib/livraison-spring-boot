@@ -1,0 +1,81 @@
+<h2>{{ commandeId ? 'Modifier la commande n°' + commandeId : 'Nouvelle commande' }}</h2>
+
+<app-alert-message [message]="errorMessage" type="danger" (closed)="errorMessage = ''" />
+
+@if (!bloquee) {
+  <form [formGroup]="commandeForm" (ngSubmit)="saveCommande()" class="card card-body">
+
+    <!-- Client: chosen in add mode, only shown in edit mode -->
+    <div class="mb-3">
+      <label for="client" class="form-label">Client *</label>
+      @if (!commandeId) {
+        <select id="client" class="form-select" formControlName="clientId">
+          <option [ngValue]="null" disabled>-- Choisir un client --</option>
+          @for (client of clients; track client.id) {
+            <option [ngValue]="client.id">{{ client.nom }} ({{ client.email }})</option>
+          }
+        </select>
+        @if (showError('clientId', 'required')) { <div class="text-danger small">Le client est obligatoire.</div> }
+      } @else {
+        <input id="client" class="form-control" [value]="commande?.client?.nom ?? ''" disabled />
+      }
+    </div>
+
+    <div class="mb-3">
+      <label for="adresse" class="form-label">Adresse de livraison *</label>
+      <input id="adresse" class="form-control" formControlName="adresseLivraison" />
+      @if (showError('adresseLivraison', 'required')) { <div class="text-danger small">L'adresse de livraison est obligatoire.</div> }
+      @if (showError('adresseLivraison', 'minlength')) { <div class="text-danger small">Au moins 5 caractères.</div> }
+    </div>
+
+    <!-- Lines: only in add mode -->
+    @if (!commandeId) {
+      <h3 class="h5">Produits commandés</h3>
+      <div formArrayName="lignes">
+        @for (ligne of lignes.controls; track ligne; let i = $index) {
+          <div class="row g-2 align-items-start mb-2" [formGroupName]="i">
+            <div class="col-md-6">
+              <select class="form-select" formControlName="produitId">
+                <option [ngValue]="null" disabled>-- Produit --</option>
+                @for (produit of produits; track produit.id) {
+                  <option [ngValue]="produit.id" [disabled]="produit.stock === 0">
+                    {{ produit.nom }} - {{ produit.prix | currency:'TND' }} (stock : {{ produit.stock }})
+                  </option>
+                }
+              </select>
+              @if (ligne.get('produitId')?.touched && ligne.get('produitId')?.hasError('required')) {
+                <div class="text-danger small">Choisissez un produit.</div>
+              }
+            </div>
+            <div class="col-md-2">
+              <input type="number" class="form-control" formControlName="quantite" min="1" />
+              @if (ligne.get('quantite')?.touched && ligne.get('quantite')?.invalid) {
+                <div class="text-danger small">Quantité entière &gt;= 1.</div>
+              }
+            </div>
+            <div class="col-md-2 pt-2">
+              {{ prixProduit(i) * ligne.get('quantite')?.value | currency:'TND' }}
+            </div>
+            <div class="col-md-2">
+              <button type="button" class="btn btn-outline-danger" (click)="supprimerLigne(i)" [disabled]="lignes.length === 1">
+                Retirer
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+      <button type="button" class="btn btn-outline-secondary btn-sm mb-3 align-self-start" (click)="ajouterLigne()">
+        + Ajouter un produit
+      </button>
+    }
+
+    <div>
+      <button type="submit" class="btn btn-primary me-2" [disabled]="saving">
+        {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+      <a class="btn btn-secondary" routerLink="/commandes">Annuler</a>
+    </div>
+  </form>
+} @else {
+  <a class="btn btn-secondary" routerLink="/commandes">Retour à la liste</a>
+}

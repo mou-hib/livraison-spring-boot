@@ -1,0 +1,29 @@
+<app-alert-message [message]="errorMessage" type="danger" (closed)="errorMessage = ''" />
+
+@if (produit) {
+  <div class="card">
+    <div class="card-header"><h2 class="h4 mb-0">Produit : {{ produit.nom }}</h2></div>
+    <div class="card-body">
+      <p><strong>Identifiant :</strong> {{ produit.id }}</p>
+      <p><strong>Prix :</strong> {{ produit.prix | currency:'TND' }}</p>
+      <p><strong>Stock :</strong> {{ produit.stock }}
+        @if (produit.stock === 0) { <span class="badge text-bg-danger">Rupture</span> }
+      </p>
+      <p><strong>Catégories :</strong>
+        @for (categorie of produit.categories; track categorie.id) {
+          <a class="badge text-bg-info me-1 text-decoration-none" [routerLink]="['/categories', categorie.id]">{{ categorie.nom }}</a>
+        } @empty {
+          <span class="text-muted">aucune</span>
+        }
+      </p>
+    </div>
+    <div class="card-footer">
+      <a class="btn btn-primary me-2" [routerLink]="['/produits', produit.id, 'edit']">Modifier</a>
+      <a class="btn btn-secondary" routerLink="/produits">Retour</a>
+    </div>
+  </div>
+} @else if (!errorMessage) {
+  <p>Chargement...</p>
+} @else {
+  <a class="btn btn-secondary" routerLink="/produits">Retour à la liste</a>
+}
