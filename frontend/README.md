@@ -35,8 +35,9 @@ EN_ATTENTE --(assigner un livreur)--> EN_COURS --(livrer)--> LIVREE
 ## 3. Structure du projet
 
 ```
+proxy.conf.json                     redirige /api vers le backend (port 8080)
 src/
-├─ environments/environment.ts      URL du backend
+├─ environments/environment.ts      URL de l'API (/api)
 └─ app/
    ├─ components/
    │  ├─ home/                       page d'accueil
@@ -114,7 +115,7 @@ Les relations sont envoyées par id, comme le backend l'attend : `"client": { "i
 ## 7. Gestion des erreurs HTTP
 
 - `service/error-message.ts` lit la réponse JSON du `GlobalExceptionHandler` (`message`, `erreurs`) :
-  - serveur arrêté (status 0) → « Le serveur est injoignable… » ;
+  - backend arrêté (status 0, ou 500 sans JSON renvoyé par le proxy) → « Le serveur est injoignable… » ;
   - 404 → « Ressource introuvable : … » (et le formulaire / la fiche n'est pas affiché) ;
   - 400 / 409 → message du backend (ex. « Stock insuffisant… », « Un client avec cet email existe deja »).
 - Ajout / modification : en cas d'erreur on reste sur le formulaire, les données saisies sont gardées et le bouton est réactivé.
@@ -128,11 +129,17 @@ Les relations sont envoyées par id, comme le backend l'attend : `"client": { "i
    mvn spring-boot:run
    ```
    L'API écoute sur `http://localhost:8080/api`.
-2. L'URL de l'API est dans `src/environments/environment.ts` :
+2. Les services appellent une URL relative, définie dans `src/environments/environment.ts` :
    ```ts
-   export const environment = { apiUrl: 'http://localhost:8080/api' };
+   export const environment = { apiUrl: '/api' };
    ```
-3. **CORS** : le backend autorise `http://localhost:4200` (classe `config/CorsConfig.java`).
+3. **Proxy de développement** (`proxy.conf.json`, branché dans `angular.json` → `serve.options.proxyConfig`) :
+   ```json
+   { "/api": { "target": "http://localhost:8080", "secure": false } }
+   ```
+   `ng serve` reçoit les appels `http://localhost:4200/api/...` et les transmet à `http://localhost:8080/api/...`.
+   Le navigateur ne parle qu'à une seule adresse (même origine), donc **aucune configuration CORS n'est nécessaire
+   dans le backend**. Si le backend tourne sur un autre port, il suffit de changer `target`.
 4. Démarrer le frontend :
    ```bash
    cd frontend

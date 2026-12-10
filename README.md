@@ -287,5 +287,5 @@ Les captures d'écran des tests sont dans le dossier [`captures/`](captures/).
 Le frontend Angular qui consomme cette API se trouve dans le dossier [`frontend/`](frontend/README.md)
 (contexte métier, routes Angular, configuration de la connexion au backend).
 
-Pour que le navigateur accepte les appels depuis `http://localhost:4200`, le backend contient une configuration CORS
-minimale : `src/main/java/com/mouhib/projet/config/CorsConfig.java`.
+Le frontend passe par le proxy de `ng serve` (`frontend/proxy.conf.json`) : le navigateur appelle `http://localhost:4200/api`
+et Angular transmet à `http://localhost:8080/api`. Aucune configuration CORS n'est donc nécessaire dans ce backend.
